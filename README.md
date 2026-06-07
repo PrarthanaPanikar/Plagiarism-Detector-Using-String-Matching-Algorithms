@@ -1,0 +1,2 @@
+# Plagiarism-Detector-Using-String-Matching-Algorithms
+A DSA-based plagiarism detection system that identifies exact near-duplicate &amp; paraphrased text using KMP, Rabin-Karp, Hashing, Shingling, Winnowing, MinHash &amp;TF-IDF similarity techniques. The project generates plagiarism scores, highlights matched content &amp; provides detailed similarity reports through a scalable and industry-oriented architecture.
