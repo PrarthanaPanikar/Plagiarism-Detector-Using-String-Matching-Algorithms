@@ -1,0 +1,1 @@
+Plagiarism is the act of using someone else's words or ideas without giving credit. A strong plagiarism detection system scans submitted text and compares it against reference sources. It can identify exact copied sentences, near-duplicate phrases, and lightly paraphrased content. Academic institutions and publishers rely on this technology to maintain trust and originality.

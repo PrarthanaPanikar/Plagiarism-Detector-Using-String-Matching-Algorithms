@@ -1,0 +1,1 @@
+Plagiarism occurs when an author uses another person's sentences or ideas without citation. A robust detection engine compares submission text with references. The goal is to detect exact matches, near duplicates, and paraphrased passages. This technology helps universities and publishers preserve originality and academic integrity.

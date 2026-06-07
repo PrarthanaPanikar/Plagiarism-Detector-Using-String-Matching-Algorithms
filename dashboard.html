@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plagiarism Detector Dashboard</title>
+    <style>
+      body { font-family: Arial, sans-serif; max-width: 900px; margin: 2rem auto; padding: 1rem; background: #f7f8fb; }
+      textarea { width: 100%; min-height: 140px; margin-top: 0.5rem; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; }
+      button { margin-top: 1rem; padding: 0.8rem 1.2rem; border: none; background: #0078d4; color: white; border-radius: 6px; cursor: pointer; }
+      button:hover { background: #005fa3; }
+      .card { background: white; border-radius: 10px; padding: 1rem; margin-top: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+      table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+      th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #e8ecf2; }
+    </style>
+  </head>
+  <body>
+    <h1>Plagiarism Detector Dashboard</h1>
+    <p>Paste the submitted document and one or more reference documents to compute similarity scores.</p>
+    <div class="card">
+      <label>Submitted text</label>
+      <textarea id="submittedText" placeholder="Paste the student submission here..."></textarea>
+    </div>
+    <div class="card">
+      <label>Reference text #1</label>
+      <textarea id="referenceText1" placeholder="Paste a reference source here..."></textarea>
+    </div>
+    <div class="card">
+      <label>Reference text #2 (optional)</label>
+      <textarea id="referenceText2" placeholder="Paste another reference source here..."></textarea>
+    </div>
+    <button onclick="analyze()">Run Analysis</button>
+    <div id="result" class="card" style="display:none;"></div>
+
+    <script>
+      async function analyze() {
+        const submission = document.getElementById("submittedText").value;
+        const refs = [
+          { id: "reference1", text: document.getElementById("referenceText1").value },
+          { id: "reference2", text: document.getElementById("referenceText2").value },
+        ].filter(ref => ref.text.trim().length > 0);
+        const resultArea = document.getElementById("result");
+        if (!submission || refs.length === 0) {
+          resultArea.style.display = "block";
+          resultArea.innerHTML = "<strong>Please provide submitted text and at least one reference.</strong>";
+          return;
+        }
+        resultArea.innerHTML = "<em>Analyzing...</em>";
+        const response = await fetch("/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: submission, references: refs }),
+        });
+        const payload = await response.json();
+        if (payload.error) {
+          resultArea.innerHTML = `<strong>${payload.error}</strong>`;
+          return;
+        }
+        const best = payload.best;
+        const candidates = payload.candidates;
+        let html = `<h2>Overall result</h2><p><strong>Best match:</strong> ${best.doc_id}</p><p><strong>Similarity score:</strong> ${best.score}/100</p>`;
+        html += `<table><thead><tr><th>Reference</th><th>Score</th><th>Coverage</th><th>Fingerprint</th><th>TF-IDF</th><th>Jaccard</th></tr></thead><tbody>`;
+        candidates.forEach(item => {
+          html += `<tr><td>${item.doc_id}</td><td>${item.score}</td><td>${(item.coverage*100).toFixed(1)}%</td><td>${(item.fingerprint*100).toFixed(1)}%</td><td>${item.tfidf.toFixed(2)}</td><td>${item.jaccard.toFixed(2)}</td></tr>`;
+        });
+        html += `</tbody></table>`;
+        html += `<h3>Generated report</h3><pre style="white-space: pre-wrap;">${payload.report}</pre>`;
+        resultArea.style.display = "block";
+        resultArea.innerHTML = html;
+      }
+    </script>
+  </body>
+</html>

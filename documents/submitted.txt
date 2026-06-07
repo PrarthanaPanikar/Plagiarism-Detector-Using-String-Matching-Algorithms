@@ -1,0 +1,1 @@
+Plagiarism is the act of using someone else's words or ideas without giving credit. A strong plagiarism detector scans submitted text and compares it with reference material. It can detect exact copied sentences, near-duplicate phrases, and lightly changed content. Schools and publishers use this kind of software to keep trust and originality strong.
